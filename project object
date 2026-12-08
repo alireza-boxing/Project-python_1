@@ -1,0 +1,143 @@
+import math
+
+# ============================================
+# کلاس والد: Shape
+# ============================================
+class Shape:
+    def init(self, name):
+        self.name = name
+
+    def area(self):
+        """مساحت — در والد پیاده‌سازی نمی‌شه، فرزندها باید بنویسن"""
+        raise NotImplementedError("Subclass must implement area()")
+
+    def perimeter(self):
+        """محیط — در والد پیاده‌سازی نمی‌شه"""
+        raise NotImplementedError("Subclass must implement perimeter()")
+
+    def display(self):
+        """نمایش شکل در ترمینال — فرزندها بازنویسی می‌کنن"""
+        print(f"\n--- {self.name} ---")
+        print(f"Area: {self.area():.2f}")
+        print(f"Perimeter: {self.perimeter():.2f}")
+        self.draw()
+
+
+# ============================================
+# فرزند ۱: مستطیل
+# ============================================
+class Rectangle(Shape):
+    def init(self, width, height):
+        super().init("Rectangle")
+        self.width = width
+        self.height = height
+
+    def area(self):
+        return self.width * self.height
+
+    def perimeter(self):
+        return 2 * (self.width + self.height)
+
+    def draw(self):
+        for i in range(self.height):
+            print("* " * self.width)
+
+
+# ============================================
+# فرزند ۲: دایره
+# ============================================
+class Circle(Shape):
+    def init(self, radius):
+        super().init("Circle")
+        self.radius = radius
+
+    def area(self):
+        return math.pi * self.radius ** 2
+
+    def perimeter(self):
+        return 2 * math.pi * self.radius
+
+    def draw(self):
+        # رسم دایره ساده با ستاره (تقریبی)
+        r = self.radius
+        size = int(r * 2) + 1
+        for i in range(size):
+            for j in range(size):
+                # فاصله از مرکز
+                dx = i - size // 2
+                dy = j - size // 2
+                if abs((dx * dx + dy * dy) ** 0.5 - r) < 0.5:
+                    print("*", end=" ")
+                else:
+                    print(" ", end=" ")
+            print()
+
+
+# ============================================
+# فرزند ۳: مثلث (متساوی‌الاضلاع)
+# ============================================
+class Triangle(Shape):
+    def init(self, side):
+        super().init("Triangle")
+        self.side = side
+
+    def area(self):
+        return (math.sqrt(3) / 4) * self.side ** 2
+
+    def perimeter(self):
+        return 3 * self.side
+
+    def draw(self):
+        n = int(self.side)
+        for i in range(n):
+            # فاصله‌های ابتدای خط
+            for j in range(n - i - 1):
+                print(" ", end=" ")
+            # ستاره‌ها
+            for j in range(2 * i + 1):
+                print("*", end=" ")
+            print()
+
+
+# ============================================
+# برنامه اصلی: گرفتن ورودی و رسم
+# ============================================
+def get_positive_number(prompt):
+    """یک عدد مثبت از کاربر می‌گیره"""
+    while True:
+        user_input = input(prompt)
+        if user_input.lower() == "q":
+            return None
+        if not user_input.replace(".", "", 1).isdigit():
+            print("Please enter a valid positive number!")
+            continue
+        num = float(user_input)
+        if num <= 0:
+            print("Number must be positive!")
+            continue
+        return num
+
+
+def main():
+    print("=== Shape Drawer ===")
+    print("1. Rectangle")
+    print("2. Circle")
+    print("3. Triangle")
+    print("q. Quit")
+
+    while True:
+        choice = input("\nChoose a shape (1/2/3/q): ").strip()
+
+        if choice.lower() == "q":
+            print("Goodbye!")
+            break
+
+        if choice == "1":
+            w = get_positive_number("Enter width (or 'q'): ")
+            if w is None:
+                break
+            h = get_positive_number("Enter height (or 'q'): ")
+            if h is None:
+                break
+            shape = Rectangle(int(w), int(h))
+            shape.display()
